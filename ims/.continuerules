@@ -1,0 +1,7 @@
+# .continuerules - Inventory Management System (IMS) Guidelines
+
+- Always use Java 21 features (e.g., pattern matching, virtual threads where applicable, sequenced collections, text blocks, etc.).
+- Use constructor injection for Spring beans (prefer `final` fields and `@RequiredArgsConstructor` or explicit constructors).
+- Use Java records for all DTOs (Data Transfer Objects) and immutable value objects where appropriate.
+- Follow Spring Boot 3 best practices (Spring Security 6 lambda DSL, declarative transaction management, proper exception handling, validation).
+- Use JUnit 5 and Mockito for unit and integration testing.

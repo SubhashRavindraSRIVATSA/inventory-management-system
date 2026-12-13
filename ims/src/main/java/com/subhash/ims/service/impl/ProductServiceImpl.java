@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -109,7 +110,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public List<ProductResponseDto> getProductsByCategory(Long categoryId) {
-        log.info("Fetching products for category : {}", categoryId);
+        log.info("Fetching products for category id : {}", categoryId);
         return productRepository.findByCategoryId(categoryId)
                 .stream()
                 .map(productMapper::toResponse)
@@ -131,6 +132,20 @@ public class ProductServiceImpl implements ProductService {
     public List<ProductResponseDto> searchProducts(String keyword) {
         log.info("Searching products : {}", keyword);
         return productRepository.findByNameContainingIgnoreCase(keyword)
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProductResponseDto> getProductsByCategoryName(String categoryName) {
+        log.info("Fetching products for category name : {}", categoryName);
+        if (categoryName == null || categoryName.isBlank()) {
+            return Collections.emptyList();
+        }
+
+        return productRepository.findByCategoryNameIgnoreCase(categoryName.trim())
                 .stream()
                 .map(productMapper::toResponse)
                 .toList();

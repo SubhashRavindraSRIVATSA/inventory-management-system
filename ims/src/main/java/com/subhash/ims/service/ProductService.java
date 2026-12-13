@@ -23,4 +23,6 @@ public interface ProductService {
     List<ProductResponseDto> getProductsByStatus(ProductStatus status);
 
     List<ProductResponseDto> searchProducts(String keyword);
+
+    List<ProductResponseDto> getProductsByCategoryName(String categoryName);
 }
