@@ -1,0 +1,114 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam DefaultTextAlignment center
+skinparam ArrowColor #333333
+skinparam ClassBackgroundColor #F8F9FA
+skinparam PackageBackgroundColor #E9ECEF
+
+title Inventory Management System (IMS) - Architecture & Flow Diagram
+
+package "Client Layer" {
+    [Postman / Frontend Client] as Client
+}
+
+package "Security Layer" {
+    [JwtAuthenticationFilter] as JwtFilter
+    [JwtService] as JwtSvc
+}
+
+package "API / Controller Layer" {
+    [ProductController] as ProductCtrl
+    [CategoryController] as CategoryCtrl
+}
+
+package "Service Layer" {
+    [ProductServiceImpl] as ProductSvc
+    [CategoryServiceImpl] as CategorySvc
+    [CustomUserDetailsService] as UserSvc
+}
+
+package "Repository Layer" {
+    [ProductRepository] as ProductRepo
+    [CategoryRepository] as CategoryRepo
+    [UserRepository] as UserRepo
+}
+
+package "Database Layer" {
+    database "H2 / MySQL Database" as DB {
+        [products]
+        [categories]
+        [roles]
+        [users]
+    }
+}
+
+Client --> JwtFilter : HTTP Requests
+JwtFilter --> JwtSvc : Validate Token
+JwtFilter --> ProductCtrl : Authenticated Request (/api/products)
+JwtFilter --> CategoryCtrl : Authenticated Request (/api/categories)
+
+ProductCtrl --> ProductSvc : Calls Business Logic
+CategoryCtrl --> CategorySvc : Calls Business Logic
+
+ProductSvc --> ProductRepo : JPA Queries
+CategorySvc --> CategoryRepo : JPA Queries
+UserSvc --> UserRepo : JPA Queries
+
+ProductRepo --> DB : SQL (Products table)
+CategoryRepo --> DB : SQL (Categories table)
+UserRepo --> DB : SQL (Users/Roles tables)
+
+@enduml
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #F8F9FA
+skinparam ActivityBorderColor #333333
+
+title Inventory Management System (IMS) - Product & Category Flow Diagram
+
+|Client|
+start
+:Send HTTP Request (e.g., GET /api/products/Groceries);
+
+|Security / JWT|
+:JwtAuthenticationFilter processes request;
+
+|Controller Layer|
+:ProductController receives request;
+if (Is path numeric ID?) then (yes)
+  :Route to getProductById(id);
+elseif (Is status path?) then (yes)
+  :Route to getProductsByStatus(status);
+elseif (Is search path?) then (yes)
+  :Route to searchProducts(keyword);
+else (category name)
+  :Route to getProductsByCategoryName(categoryName);
+endif
+
+|Service Layer|
+:ProductServiceImpl processes request;
+if (Category Name Search?) then (yes)
+  :Trim & validate categoryName;
+  :Call ProductRepository.findByCategoryNameIgnoreCase();
+else (ID Search / CRUD)
+  :Execute corresponding service method;
+endif
+
+|Repository Layer|
+:Query Database via Spring Data JPA;
+
+|Database|
+:Execute SQL on categories & products tables;
+:Return results;
+
+|Service Layer|
+:Map Entity list to ProductResponseDto list;
+
+|Controller Layer|
+:Return ResponseEntity with status 200 OK & DTOs;
+
+|Client|
+:Receive JSON Response;
+stop
+
+@enduml

@@ -1,7 +1,33 @@
 # .continuerules - Inventory Management System (IMS) Guidelines
 
-- Always use Java 21 features (e.g., pattern matching, virtual threads where applicable, sequenced collections, text blocks, etc.).
-- Use constructor injection for Spring beans (prefer `final` fields and `@RequiredArgsConstructor` or explicit constructors).
-- Use Java records for all DTOs (Data Transfer Objects) and immutable value objects where appropriate.
-- Follow Spring Boot 3 best practices (Spring Security 6 lambda DSL, declarative transaction management, proper exception handling, validation).
-- Use JUnit 5 and Mockito for unit and integration testing.
+# Global Project Rules
+- Always use Java 17+, Spring Boot 3, and Lombok conventions.
+- Do NOT run any specific Agent Workflow below unless the user types its exact trigger phrase.
+
+---
+
+#  Agent 1: Documentation & PlantUML Sync Agent
+
+## Trigger
+Activate this workflow whenever the user says "run doc agent", "update docs", or asks to sync documentation. Do NOT run this automatically during normal coding tasks.
+
+## Target Directory
+All documentation and `.puml` files are located in:
+`D:\Projects\Personal projects\2026\inventory-management-system\ims\doc` (relative path: `ims/doc`).
+
+## Execution Workflow
+1. **Check for Changes First:**
+   - Run `git status --short` and `git diff HEAD` (or compare against the last commit that modified `ims/doc`).
+   - Check if any source files (`src/main/...`) have been modified, added, or deleted since `ims/doc` was last updated.
+   - **Stop Condition:** If there are NO code changes, immediately stop and reply:
+     *"Since there are no changes in the current project, the documentation update will be executed after you make some changes."*
+
+2. **Analyze Changes:**
+   - Read the modified entities, repositories, services, and controllers.
+   - Identify structural changes (new fields, new relationships, new REST endpoints, or changed method signatures).
+
+3. **Update PlantUML (`.puml`) & Docs:**
+   - Inspect all `.puml` files in `ims/doc`. Update class diagrams, entity relationships, or sequence diagrams to match the current Java code.
+   - Update any relevant `.md` API docs or architecture notes in `ims/doc` (e.g., documenting new endpoints like `/ims/category/{categoryName}`).
+   - Summarize what files in `ims/doc` were updated.
+
